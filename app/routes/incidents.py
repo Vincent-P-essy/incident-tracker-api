@@ -31,8 +31,8 @@ class IncidentSchema(Schema):
     category = fields.Str(dump_only=True, allow_none=True)
     reported_by = fields.Int(dump_only=True)
     assigned_to = fields.Int(dump_only=True, allow_none=True)
-    created_at = fields.DateTime(dump_only=True)
-    updated_at = fields.DateTime(dump_only=True)
+    created_at = fields.Str(dump_only=True)
+    updated_at = fields.Str(dump_only=True)
 
 
 class IncidentCreateSchema(Schema):
@@ -140,7 +140,7 @@ class IncidentList(MethodView):
         user_id = int(get_jwt_identity())
 
         if data.get("assigned_to"):
-            if not User.query.get(data["assigned_to"]):
+            if not db.session.get(User, data["assigned_to"]):
                 abort(400, description="assigned_to user not found")
 
         incident = Incident(
@@ -164,7 +164,7 @@ class IncidentDetail(MethodView):
     @blp.response(200, IncidentSchema)
     def get(self, incident_id):
         """Détail d'un incident"""
-        incident = Incident.query.get_or_404(incident_id)
+        incident = db.get_or_404(Incident, incident_id)
         return incident.to_dict()
 
     @jwt_required()
@@ -173,7 +173,7 @@ class IncidentDetail(MethodView):
     @blp.response(200, IncidentSchema)
     def patch(self, data, incident_id):
         """Modifier le statut ou l'assignation d'un incident"""
-        incident = Incident.query.get_or_404(incident_id)
+        incident = db.get_or_404(Incident, incident_id)
 
         if incident.status == StatusEnum.closed:
             abort(400, description="A closed incident cannot be modified")
@@ -181,7 +181,7 @@ class IncidentDetail(MethodView):
         if "status" in data:
             incident.status = StatusEnum(data["status"])
         if "assigned_to" in data:
-            if data["assigned_to"] is not None and not User.query.get(data["assigned_to"]):
+            if data["assigned_to"] is not None and not db.session.get(User, data["assigned_to"]):
                 abort(400, description="assigned_to user not found")
             incident.assigned_to_id = data["assigned_to"]
         if "title" in data:
@@ -202,7 +202,7 @@ class IncidentDetail(MethodView):
     @blp.response(200)
     def delete(self, incident_id):
         """Supprimer un incident (admin uniquement)"""
-        incident = Incident.query.get_or_404(incident_id)
+        incident = db.get_or_404(Incident, incident_id)
         db.session.delete(incident)
         db.session.commit()
         return {"message": "Incident deleted"}

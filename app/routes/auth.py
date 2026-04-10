@@ -36,7 +36,7 @@ class UserSchema(Schema):
     username = fields.Str(dump_only=True)
     email = fields.Email(dump_only=True)
     role = fields.Str(dump_only=True)
-    created_at = fields.DateTime(dump_only=True)
+    created_at = fields.Str(dump_only=True)
 
 
 class TokenSchema(Schema):
@@ -97,5 +97,5 @@ class Me(MethodView):
     @blp.response(200, UserSchema)
     def get(self):
         """Profil de l'utilisateur connecté"""
-        user = User.query.get_or_404(int(get_jwt_identity()))
+        user = db.get_or_404(User, int(get_jwt_identity()))
         return user.to_dict()
