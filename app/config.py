@@ -18,6 +18,26 @@ class Config:
     OPENAPI_URL_PREFIX = "/"
     OPENAPI_SWAGGER_UI_PATH = "/swagger-ui"
     OPENAPI_SWAGGER_UI_URL = "https://cdn.jsdelivr.net/npm/swagger-ui-dist/"
+    API_SPEC_OPTIONS = {
+        "info": {
+            "description": (
+                "API REST de gestion d'incidents de sécurité informatique. "
+                "Authentification via JWT Bearer token. "
+                "Rôles disponibles : admin, analyst, viewer."
+            ),
+            "contact": {"name": "Vincent Plessy", "email": "vincent.plessy12@gmail.com"},
+        },
+        "components": {
+            "securitySchemes": {
+                "bearerAuth": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "bearerFormat": "JWT",
+                }
+            }
+        },
+        "security": [{"bearerAuth": []}],
+    }
 
 
 class TestingConfig(Config):
