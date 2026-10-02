@@ -1,0 +1,36 @@
+{
+  "jobs": [
+    {
+      "root": ".",
+      "label": "incident-tracker-api",
+      "caption": "Local Flask API tests using the repository's test database and authentication fixtures. No production incident database is connected.",
+      "setup": [
+        [
+          "python",
+          "-m",
+          "pip",
+          "install",
+          "-r",
+          "requirements.txt"
+        ],
+        [
+          "python",
+          "-m",
+          "pip",
+          "install",
+          "pytest",
+          "socksio"
+        ]
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "pytest",
+          "-v",
+          "--tb=short"
+        ]
+      ]
+    }
+  ]
+}
